@@ -114,7 +114,17 @@ details.place.flash{animation:softflash .8s ease-in-out 2}
 @media (prefers-reduced-motion:reduce){details.place.flash{animation:none}}
 /* the Return to Pharloom note is a quiet version of the red notes */
 details.place>p.foot.alert.quiet{background:none;border:0;box-shadow:none;color:#fff!important;text-align:left;font-weight:400;font-style:italic;font-size:inherit;margin:0 6px;padding:.1em .5em .76em calc(.5em + 4px)}
-details.place>p.foot.alert.quiet a{text-decoration-thickness:1px}
+details.place>p.foot.alert.quiet a{text-decoration:none}
+details.place>p.foot.alert.quiet a .go{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+details.place>p.foot.alert.quiet a .ar{font-size:.85em}
+details.place>p.foot.alert.quiet a{font-weight:700}
+/* red notes that jump: plain words, then a centred underlined "Click to jump" link between solid triangles like the header arrows */
+.foot.alert a.hinted{text-decoration:none;display:block}
+.foot.alert a.hinted .jt{text-decoration:none}
+.foot.alert a.hinted .jump{display:block;margin-top:.45em;font-style:normal;font-weight:800;font-size:.82em;letter-spacing:.05em;text-transform:uppercase}
+.foot.alert a.hinted .go{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.foot.alert a.hinted .ar{font-size:.85em;letter-spacing:0}
+.foot.alert a.hinted:hover .go{text-decoration-thickness:3px}
 /* phones only */
 @media (max-width:640px){
 /* banner keeps the same wide, short shape as on desktop (and as Reddit shows it), with the title on one line */
@@ -180,6 +190,8 @@ const KEY="silksong-fish";
 let saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+// a red note that jumps: the words, plus a centred underlined "Click to jump" link between solid triangles (like the header arrows) pointing the way it goes
+function jumpLink(text,dir){const a=el("a",null,"hinted"),arrow=dir==="up"?"▲":"▼",j=el("span",null,"jump");j.append(el("span",arrow,"ar")," ",el("span","Click to jump","go")," ",el("span",arrow,"ar"));a.append(el("span",text,"jt"),j);return a}
 // A couple of soft flashes on an area, once the page has finished scrolling to it.
 function flashWhenArrived(target){
   let fired=false;
@@ -348,7 +360,7 @@ list.querySelectorAll("details.place").forEach(d=>{
 list.querySelectorAll("details.place").forEach(d=>{
   if(d.querySelector("summary").dataset.name!=="Weavenest Atla")return;
   {
-    const note=el("p",null,"foot mid alert"),a=el("a","(Go get the Lava Lure and Lifeblood Lure. Then, finish the Undersea areas before coming back to Pharloom.)");
+    const note=el("p",null,"foot mid alert"),a=jumpLink("(Go get the Lava Lure and Lifeblood Lure. Then, finish the Undersea areas before coming back to Pharloom.)","up");
     a.href="#drowned-depths-deepest-pool";
     a.addEventListener("click",e=>{
       e.preventDefault();
@@ -364,7 +376,7 @@ list.querySelectorAll("details.place").forEach(d=>{
 });
 list.querySelectorAll("details.place").forEach(d=>{
   if(d.querySelector("summary").dataset.name==="Pharloom Bay - Boat Dock"){
-    const note=el("p",null,"foot mid alert"),a=el("a","(Skip to Pharloom for now and come back to get the rest later)");
+    const note=el("p",null,"foot mid alert"),a=jumpLink("(Skip to Pharloom for now and come back to get the rest later)","down");
     a.href="#pharloom";
     a.addEventListener("click",e=>{
       e.preventDefault();
@@ -420,7 +432,8 @@ list.querySelectorAll("details.place").forEach(d=>{
 });
 list.querySelectorAll("details.place").forEach(d=>{
   if(d.querySelector("summary").dataset.name!=="Gamorga")return;
-  const note=el("p",null,"foot mid alert quiet"),a=el("a","Click Here to Return to Pharloom");
+  const note=el("p",null,"foot mid alert quiet"),a=el("a");
+  a.append(el("span","▼","ar")," ",el("span","Click Here to Return to Pharloom","go")," ",el("span","▼","ar"));
   a.href="#far-fields-sprintmaster";
   a.addEventListener("click",e=>{
     e.preventDefault();
